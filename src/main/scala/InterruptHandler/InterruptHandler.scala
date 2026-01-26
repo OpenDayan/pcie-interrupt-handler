@@ -11,8 +11,16 @@ class GenericRegBus(addrWidth: Int, dataWidth: Int) extends Bundle {
     val rdata = Output(UInt(dataWidth.W))
 }
 
+object InterruptHandler {
+    def getRegisterWidth(num_interrupts: Int): Int = (num_interrupts + 31) / 32 * 32
+    def getStatusAddr(num_interrupts:    Int): Int = 0
+    def getEnableAddr(num_interrupts:    Int): Int = getRegisterWidth(num_interrupts) / 8
+    def getSetAddr(num_interrupts:       Int): Int = getRegisterWidth(num_interrupts) / 4
+    def getClearAddr(num_interrupts:     Int): Int = getRegisterWidth(num_interrupts) * 3 / 8
+}
+
 class InterruptHandler(num_interrupts: Int = 32) extends Module {
-    val registerWidth = (num_interrupts + 31) / 32 * 32
+    val registerWidth = InterruptHandler.getRegisterWidth(num_interrupts)
     val bufferWidth   = 64
     val maxAddress    = (registerWidth / 8) * 4 + (num_interrupts * (bufferWidth / 8))
     val addressWidth  = log2Ceil(maxAddress)
@@ -25,10 +33,10 @@ class InterruptHandler(num_interrupts: Int = 32) extends Module {
     val status = RegInit(0.U(registerWidth.W))
     val enable = RegInit(0.U(registerWidth.W))
 
-    val status_address = 0.U(addressWidth.W)
-    val enable_address = (registerWidth / 8).U(addressWidth.W)
-    val set_address    = (registerWidth / 4).U(addressWidth.W)
-    val clear_address  = (registerWidth * 3 / 8).U(addressWidth.W)
+    val status_address = InterruptHandler.getStatusAddr(num_interrupts).U(addressWidth.W)
+    val enable_address = InterruptHandler.getEnableAddr(num_interrupts).U(addressWidth.W)
+    val set_address    = InterruptHandler.getSetAddr(num_interrupts).U(addressWidth.W)
+    val clear_address  = InterruptHandler.getClearAddr(num_interrupts).U(addressWidth.W)
 
     io.regbus.rdata := 0.U
 
