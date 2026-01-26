@@ -10,6 +10,13 @@ class InterruptHandlerSpec extends AnyFlatSpec with Matchers {
     trait InterruptHandlerTestUtils {
         def dut: InterruptHandler
 
+        def reset(): Unit = {
+            dut.reset.poke(true.B)
+            dut.clock.step()
+            dut.reset.poke(false.B)
+            dut.clock.step()
+        }
+
         def busWrite(addr: BigInt, data: BigInt): Unit = {
             dut.io.reg_bus.addr.poke(addr.U)
             dut.io.reg_bus.wdata.poke(data.U)
@@ -36,6 +43,8 @@ class InterruptHandlerSpec extends AnyFlatSpec with Matchers {
             val utils = new InterruptHandlerTestUtils { val dut = d }
             import utils._
 
+            reset()
+
             val regSize     = 4
             val ENABLE_BASE = regSize
 
@@ -57,11 +66,12 @@ class InterruptHandlerSpec extends AnyFlatSpec with Matchers {
             val utils = new InterruptHandlerTestUtils { val dut = d }
             import utils._
 
+            reset()
+
             val regSize     = 4
             val STATUS_BASE = 0
             val SET_BASE    = regSize * 2 // 0x08
             val CLEAR_BASE  = regSize * 3 // 0x0C
-
             busRead(STATUS_BASE) should be(0)
             busWrite(SET_BASE, 0x11)
             busRead(STATUS_BASE) should be(0x11)
@@ -78,6 +88,8 @@ class InterruptHandlerSpec extends AnyFlatSpec with Matchers {
         simulate(new InterruptHandler(num_interrupts = 32)) { d =>
             val utils = new InterruptHandlerTestUtils { val dut = d }
             import utils._
+
+            reset()
 
             val regSize     = 4
             val ENABLE_BASE = regSize
@@ -100,6 +112,8 @@ class InterruptHandlerSpec extends AnyFlatSpec with Matchers {
         simulate(new InterruptHandler(num_interrupts = numInts)) { d =>
             val utils = new InterruptHandlerTestUtils { val dut = d }
             import utils._
+
+            reset()
 
             val regSize      = 4
             val MAILBOX_BASE = regSize * 4 // 16 (0x10)
@@ -127,6 +141,8 @@ class InterruptHandlerSpec extends AnyFlatSpec with Matchers {
         simulate(new InterruptHandler(num_interrupts = numInts)) { d =>
             val utils = new InterruptHandlerTestUtils { val dut = d }
             import utils._
+
+            reset()
 
             val numWords = 2
             val regSize  = numWords * 4
