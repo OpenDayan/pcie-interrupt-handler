@@ -13,8 +13,8 @@ import os.Path
 // to properly generate and handle test directories and output files.
 // See: https://github.com/com-lihaoyi/mill/issues/3840
 
-val scalaVersion = "2.13.16"
-val scalacOptions = Seq(
+val defaultScalaVersion = "2.13.16"
+val defaultScalacOptions = Seq(
     "-deprecation",
     "-feature",
     "-Xcheckinit",
@@ -29,13 +29,13 @@ trait Chisel {
 }
 
 trait BaseScalaModule extends ScalaModule {
-    override def scalaVersion = scalaVersion
-    override def scalacOptions = scalacOptions
+    override def scalaVersion = defaultScalaVersion
+    override def scalacOptions = defaultScalacOptions
 }
 
 trait BaseSbtModule extends SbtModule {
-    override def scalaVersion = scalaVersion
-    override def scalacOptions = scalacOptions
+    override def scalaVersion = defaultScalaVersion
+    override def scalacOptions = defaultScalacOptions
 }
 
 trait ChiselScalaModule extends BaseScalaModule with Chisel {

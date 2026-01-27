@@ -2,7 +2,6 @@ package InterruptHandler
 
 import chisel3._
 import chisel3.util._
-import GenericRegBus.GenericRegBus
 
 class InterruptHandler(num_interrupts: Int = 32, busAddrWidth: Int = 32) extends Module {
     val ctrlBytes    = 4 // 32-bit register
