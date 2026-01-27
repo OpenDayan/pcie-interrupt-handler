@@ -3,7 +3,6 @@
 // import Mill dependency
 import mill._
 import mill.scalalib.TestModule.ScalaTest
-import mill.scalalib.scalafmt.ScalafmtModule
 import scalalib._
 import mill.api.Task.Simple
 import os.Path
@@ -14,30 +13,29 @@ import os.Path
 // to properly generate and handle test directories and output files.
 // See: https://github.com/com-lihaoyi/mill/issues/3840
 
-trait BaseScalaModule extends ScalaModule {
-    override def scalaVersion = "2.13.16"
-    override def scalacOptions = Seq(
-        "-deprecation",
-        "-feature",
-        "-Xcheckinit",
-        "-Ymacro-annotations",
-    )  
-}
-
-trait BaseSbtModule extends SbtModule {
-    override def scalaVersion = "2.13.16"
-    override def scalacOptions = Seq(
-        "-deprecation",
-        "-feature",
-        "-Xcheckinit",
-        "-Ymacro-annotations",
-    )  
-}
+val scalaVersion = "2.13.16"
+val scalacOptions = Seq(
+    "-deprecation",
+    "-feature",
+    "-Xcheckinit",
+    "-Ymacro-annotations",
+    "-language:reflectiveCalls"
+)
 
 trait Chisel {
   def chiselVersion = "7.0.0"
   def chiselDep = mvn"org.chipsalliance::chisel:$chiselVersion"
   def chiselPluginDep = mvn"org.chipsalliance:::chisel-plugin:$chiselVersion"
+}
+
+trait BaseScalaModule extends ScalaModule {
+    override def scalaVersion = scalaVersion
+    override def scalacOptions = scalacOptions
+}
+
+trait BaseSbtModule extends SbtModule {
+    override def scalaVersion = scalaVersion
+    override def scalacOptions = scalacOptions
 }
 
 trait ChiselScalaModule extends BaseScalaModule with Chisel {
