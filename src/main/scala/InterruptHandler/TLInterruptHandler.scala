@@ -39,19 +39,16 @@ class TLInterruptHandler(
         val mailbox = Reg(Vec(numInterrupts, UInt(64.W)))
 
         val ctrlMapping    = (0 until numRegisters).flatMap { i =>
-            val baseOffset = i * 16 // 0x00, 0x10, 0x20...
+            val baseOffset = i * 16
             val regStatus  = status(i)
             val regEnable  = enable(i)
             Seq(
-              // Status: 只读
               (baseOffset + 0x00) -> Seq(RegField.r(32, regStatus)),
-              // Enable: 读写
               (baseOffset + 0x04) -> Seq(RegField(32, regEnable)),
-              // Set: 读返回 Status，写 1 置位
               (baseOffset + 0x08) -> Seq(
                 RegField(
                   32,
-                  RegReadFn(regStatus), // 读操作：返回当前 Status
+                  RegReadFn(regStatus),
                   RegWriteFn((valid, data) => {
                       when(valid) {
                           regStatus := regStatus | data
@@ -60,7 +57,6 @@ class TLInterruptHandler(
                   })
                 )
               ),
-              // Clear: 读返回 Status，写 1 清零
               (baseOffset + 0x0c) -> Seq(
                 RegField(
                   32,
@@ -76,7 +72,7 @@ class TLInterruptHandler(
             )
         }
         val mailboxMapping = (0 until numInterrupts).map { i =>
-            val offset = MAILBOX_BASE + i * 8 // 64-bit = 8 bytes stride
+            val offset = MAILBOX_BASE + i * 8
             offset -> Seq(RegField(64, mailbox(i)))
         }
         node.regmap((ctrlMapping ++ mailboxMapping): _*)
