@@ -8,6 +8,8 @@ import freechips.rocketchip.resources.SimpleDevice
 import freechips.rocketchip.diplomacy.AddressSet
 import freechips.rocketchip.regmapper._
 import freechips.rocketchip.tilelink.TLRegisterNode
+import freechips.rocketchip.interrupts.IntSourceNode
+import freechips.rocketchip.interrupts.IntSourcePortSimple
 
 class TLInterruptHandler(
     base:          BigInt,
@@ -31,6 +33,9 @@ class TLInterruptHandler(
     val device = new SimpleDevice("interrupt-handler", Seq("r-project,interrupt-handler0"))
     val node   =
         TLRegisterNode(address = Seq(AddressSet(base, mask)), device = device, beatBytes = 8, concurrency = 1)
+
+    val realNumInterrupts = numRegisters * 32
+    val intNode           = IntSourceNode(IntSourcePortSimple(realNumInterrupts, resources = device.int))
 
     class InterruptHandlerImp extends LazyModuleImp(this) {
         val status = RegInit(VecInit(Seq.fill(numRegisters)(0.U(32.W))))
@@ -77,11 +82,8 @@ class TLInterruptHandler(
         }
         node.regmap((ctrlMapping ++ mailboxMapping): _*)
 
-        val io = IO(new Bundle {
-            val intr_signals_out = Output(UInt(numInterrupts.W))
-        })
-
-        io.intr_signals_out := status.asUInt & enable.asUInt
+        val (intSignals, _) = intNode.out(0)
+        intSignals := VecInit((status.asUInt & enable.asUInt).asBools)
     }
     lazy val module = new InterruptHandlerImp
 }

@@ -11,6 +11,7 @@ import org.chipsalliance.cde.config.{Config, Parameters}
 import org.chipsalliance.diplomacy.lazymodule._
 import freechips.rocketchip.diplomacy.IdRange
 import freechips.rocketchip.tilelink._
+import freechips.rocketchip.interrupts._
 
 trait TLNativeDriverUtils {
     val beatBytes = 8 // 总线位宽 64-bit
@@ -92,7 +93,7 @@ class TLInterruptHandlerTestHarness(
   )(
     implicit p: Parameters)
     extends LazyModule {
-    val client = TLClientNode(
+    val client  = TLClientNode(
       Seq(
         TLMasterPortParameters.v1(
           Seq(
@@ -104,20 +105,25 @@ class TLInterruptHandlerTestHarness(
         )
       )
     )
-    val dut    = LazyModule(new TLInterruptHandler(baseAddr, numIrqs))
+    val dut     = LazyModule(new TLInterruptHandler(baseAddr, numIrqs))
+    val intSink = IntSinkNode(IntSinkPortSimple())
+
     dut.node := client
+    intSink  := dut.intNode
 
     class TLInterruptHandlerTestHarnessImp extends LazyModuleImp(this) {
         val io = IO(new Bundle {
             val tl  = Flipped(client.out(0)._1.cloneType)
-            val irq = Output(UInt(numIrqs.W))
+            val irq = Output(UInt(dut.realNumInterrupts.W))
         })
 
         dontTouch(io.tl)
         dontTouch(io.irq)
 
         io.tl <> client.out(0)._1
-        io.irq := dut.module.io.intr_signals_out
+
+        val (intBundle, _) = intSink.in(0)
+        io.irq := intBundle.asUInt
     }
 
     lazy val module = new TLInterruptHandlerTestHarnessImp
