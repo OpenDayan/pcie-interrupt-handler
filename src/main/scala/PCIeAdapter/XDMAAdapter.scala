@@ -7,6 +7,11 @@ import org.chipsalliance.diplomacy.lazymodule._
 import freechips.rocketchip.interrupts.IntSinkNode
 import freechips.rocketchip.interrupts.IntSinkPortSimple
 
+case class XDMAIOBundle(numInterrupts: Int) extends Bundle {
+    val usr_irq_req = Output(UInt(numInterrupts.W))
+    val usr_irq_ack = Input(UInt(numInterrupts.W))
+}
+
 class XDMAInterruptAdapter(
     groupSize:  Int = 32
   )(
@@ -22,14 +27,7 @@ class XDMAInterruptAdapter(
 
         require(totalGroups <= 16, "XDMA supports up to 16 user interrupts")
 
-        case class XDMAIOBundle(numInterrupts: Int) extends Bundle {
-            val usr_irq_req = Input(UInt(numInterrupts.W))
-            val usr_irq_ack = Output(UInt(numInterrupts.W))
-        }
-
-        val io = IO(Flipped(XDMAIOBundle(totalGroups)))
-
-        io.usr_irq_ack := DontCare
+        val io = IO(XDMAIOBundle(totalGroups))
 
         val aggregatedSignals = inSignals
             .grouped(groupSize)

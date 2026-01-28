@@ -9,23 +9,26 @@ import PCIeAdapter.XDMAInterruptAdapter
 import freechips.rocketchip.tilelink.TLBuffer
 
 class InterruptModule(
-    implicit p: Parameters)
+    base:          BigInt = 0x1000,
+    numInterrupts: Int    = 32,
+    groupSize:     Int    = 32
+  )(
+    implicit p:    Parameters)
     extends LazyModule {
-    val handler = LazyModule(new TLInterruptHandler(base = 0x1000, numInterrupts = 65))
+    val handler = LazyModule(new TLInterruptHandler(base = base, numInterrupts = numInterrupts))
 
-    val adapter = LazyModule(new XDMAInterruptAdapter(groupSize = 32))
+    val adapter = LazyModule(new XDMAInterruptAdapter(groupSize = groupSize))
 
     adapter.intNode := handler.intNode
 
     val node = TLBuffer()
 
-    node := handler.node
+    handler.node := node
 
-    lazy val module = new LazyModuleImp(this) {
-        val io = IO(new Bundle {
-            val to_xdma_usr_irq = Output(UInt(3.W))
-        })
-
-        io.to_xdma_usr_irq := adapter.module.io.usr_irq_req
+    class InterruptModuleImp extends LazyModuleImp(this) {
+        val io = IO(adapter.module.io.cloneType)
+        adapter.module.io <> io
     }
+
+    lazy val module = new InterruptModuleImp
 }
