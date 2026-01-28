@@ -4,8 +4,20 @@ on:
   push:
     tags: ['*']
     branches: ['main']
+    paths-ignore:        
+      - '**.md'          
+      - 'docs/**'         
+      - 'LICENSE'         
+      - '.gitignore'      
+      - 'images/**'       
+  
   pull_request:
-  workflow_dispatch:
+    paths-ignore:         
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+
+  workflow_dispatch:      
 
 jobs:
   ci:

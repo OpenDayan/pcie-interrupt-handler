@@ -63,4 +63,5 @@ io.xdma <> interruptModule.module.io
 |        | `MAILBOX2` | `64` | 中断2的Mailbox         |
 |        | `MAILBOX3` | `64` | 中断3的Mailbox         |
 |        | ...        |      |                     |
+
 Mailbox寄存器位于所有控制寄存器之后，若中断源为32，则MAILBOX0寄存器的地址为`0x10`.
