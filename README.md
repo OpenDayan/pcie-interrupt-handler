@@ -5,15 +5,6 @@
 ## 功能简介
 
 本项目包含以下核心组件：
-
-1.  **TLInterruptHandler**:
-    *   作为 TileLink 从设备 (Slave) 工作。
-    *   管理中断状态 (Status) 和使能 (Enable)。
-    *   提供 64 位 Mailbox 寄存器。
-这是一个用于 PCIe XDMA 的中断处理模块。它提供了一个可以通过 TileLink 访问的中断控制器，以及一个用于连接 XDMA 用户中断端口的适配器。
-## 功能简介
-
-本项目包含以下核心组件：
 1.  TLInterruptHandler:
     *   作为 TileLink 从设备 (Slave) 工作。
     *   管理中断状态 (Status) 和使能 (Enable)。
@@ -25,6 +16,7 @@
 
 3.  InterruptModule:
     *   顶层封装模块，将 `TLInterruptHandler` 和 `XDMAInterruptAdapter` 连接起来。
+
 ## 集成方法
 
 在项目中实例化 `InterruptModule`：
