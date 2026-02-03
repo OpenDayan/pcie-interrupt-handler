@@ -220,8 +220,8 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
             dut.reset.poke(false.B)
             dut.clock.step(5)
 
-            // For 32 IRQs, ctrlBlockSize = 24 (0x18)
-            val MAILBOX_BASE   = 0x18
+            // For 32 IRQs, ctrlBlockSize = 32 (0x20)
+            val MAILBOX_BASE   = 0x20
             val ADDR_MAILBOX_0 = BASE_ADDR + MAILBOX_BASE
             val TEST_DATA      = BigInt("DEADBEEFCAFEBABE", 16)
 
@@ -242,9 +242,9 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
 
             // 64 IRQs => 2 banks of control regs.
             // Bank 0: 0x00 - 0x14
-            // Bank 1: 0x18 - 0x30 (Offset 0x18 per bank)
+            // Bank 1: 0x20 - 0x34 (Offset 0x20 per bank)
 
-            val BANK1_OFFSET      = 0x18
+            val BANK1_OFFSET      = 0x20
             val ADDR_STATUS_SET_1 = BASE_ADDR + BANK1_OFFSET + 0x08
             val ADDR_ENABLE_SET_1 = BASE_ADDR + BANK1_OFFSET + 0x10
 

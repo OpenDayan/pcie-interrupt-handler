@@ -161,7 +161,7 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
 
             dut.io.usr_irq_ack.poke(0.U)
 
-            val BANK1_OFFSET    = 0x18
+            val BANK1_OFFSET    = 0x20
             val ADDR_STATUS_SET = BASE_ADDR + BANK1_OFFSET + 0x08
             val ADDR_ENABLE_SET = BASE_ADDR + BANK1_OFFSET + 0x10
 
@@ -187,7 +187,7 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
 
             dut.io.usr_irq_ack.poke(0.U)
 
-            val BANK2_OFFSET    = 0x30
+            val BANK2_OFFSET    = 0x40
             val ADDR_STATUS_SET = BASE_ADDR + BANK2_OFFSET + 0x08
             val ADDR_ENABLE_SET = BASE_ADDR + BANK2_OFFSET + 0x10
 

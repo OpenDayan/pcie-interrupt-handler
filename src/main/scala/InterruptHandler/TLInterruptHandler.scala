@@ -21,7 +21,7 @@ class TLInterruptHandler(
     val ctrlRegisterBytes    = 4 // 32-bit register
     val mailboxRegisterBytes = 8 // 64-bit register
     val numRegisters         = (numInterrupts + 31) / 32
-    val ctrlBlockSize        = 6 * ctrlRegisterBytes * numRegisters
+    val ctrlBlockSize        = 8 * ctrlRegisterBytes * numRegisters
     val mailboxBlockSize     = numInterrupts * mailboxRegisterBytes
 
     val MAILBOX_BASE = ctrlBlockSize
@@ -44,7 +44,7 @@ class TLInterruptHandler(
         val mailbox = Reg(Vec(numInterrupts, UInt(64.W)))
 
         val ctrlMapping    = (0 until numRegisters).flatMap { i =>
-            val baseOffset = i * ctrlRegisterBytes * 6
+            val baseOffset = i * ctrlRegisterBytes * 8
             val regStatus  = status(i)
             val regEnable  = enable(i)
             Seq(
