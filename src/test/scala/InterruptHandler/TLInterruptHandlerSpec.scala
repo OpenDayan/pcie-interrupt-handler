@@ -144,15 +144,16 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
             dut.reset.poke(false.B)
             dut.clock.step(5)
 
-            val ADDR_ENABLE = BASE_ADDR + 0x04
-            val ADDR_SET    = BASE_ADDR + 0x08
+            val ADDR_ENABLE     = BASE_ADDR + 0x04
+            val ADDR_STATUS_SET = BASE_ADDR + 0x08
+            val ADDR_ENABLE_SET = BASE_ADDR + 0x10
 
             // Enable
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 1)
             tlRead(dut.io.tl, dut.clock, ADDR_ENABLE) should be(1)
 
             // Set
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET, 1)
             dut.io.irq.peek().litValue should be(1)
         }
     }
@@ -191,23 +192,20 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
             dut.reset.poke(false.B)
             dut.clock.step(5)
 
-            val ADDR_STATUS = BASE_ADDR + 0x00
-            val ADDR_ENABLE = BASE_ADDR + 0x04
-            val ADDR_SET    = BASE_ADDR + 0x08
+            val ADDR_STATUS     = BASE_ADDR + 0x00
+            val ADDR_ENABLE     = BASE_ADDR + 0x04
+            val ADDR_STATUS_SET = BASE_ADDR + 0x08
+            val ADDR_ENABLE_SET = BASE_ADDR + 0x10
 
-            // 1. Enable is 0 (default in this harness invocation?)
-            // Note: simulation starts fresh with new DUT
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 0)
-
-            // 2. Set Status
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET, 1)
+            // 1. Set Status
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET, 1)
             tlRead(dut.io.tl, dut.clock, ADDR_STATUS) should be(1)
 
-            // 3. Verify IRQ is 0 (masked)
+            // 2. Verify IRQ is 0 (masked)
             dut.io.irq.peek().litValue should be(0)
 
-            // 4. Enable
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 1)
+            // 3. Enable
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 1)
             dut.io.irq.peek().litValue should be(1)
         }
     }
@@ -222,8 +220,8 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
             dut.reset.poke(false.B)
             dut.clock.step(5)
 
-            // For 32 IRQs, ctrlBlockSize = 16 (0x10)
-            val MAILBOX_BASE   = 0x10
+            // For 32 IRQs, ctrlBlockSize = 24 (0x18)
+            val MAILBOX_BASE   = 0x18
             val ADDR_MAILBOX_0 = BASE_ADDR + MAILBOX_BASE
             val TEST_DATA      = BigInt("DEADBEEFCAFEBABE", 16)
 
@@ -243,18 +241,18 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
             dut.clock.step(5)
 
             // 64 IRQs => 2 banks of control regs.
-            // Bank 0: 0x00 - 0x0C
-            // Bank 1: 0x10 - 0x1C (Offset 0x10 per bank)
+            // Bank 0: 0x00 - 0x14
+            // Bank 1: 0x18 - 0x30 (Offset 0x18 per bank)
 
-            val BANK1_OFFSET  = 0x10
-            val ADDR_ENABLE_1 = BASE_ADDR + BANK1_OFFSET + 0x04
-            val ADDR_SET_1    = BASE_ADDR + BANK1_OFFSET + 0x08
+            val BANK1_OFFSET      = 0x18
+            val ADDR_STATUS_SET_1 = BASE_ADDR + BANK1_OFFSET + 0x08
+            val ADDR_ENABLE_SET_1 = BASE_ADDR + BANK1_OFFSET + 0x10
 
             // Enable Interrupt 32 (Bit 0 of Bank 1)
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_1, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET_1, 1)
 
             // Set Interrupt 32
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET_1, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET_1, 1)
 
             // Verify IRQ 32
             val irqValue = dut.io.irq.peek().litValue

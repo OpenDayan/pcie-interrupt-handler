@@ -135,14 +135,14 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
             // Initialize ACK to 0
             dut.io.usr_irq_ack.poke(0.U)
 
-            val ADDR_ENABLE = BASE_ADDR + 0x04
-            val ADDR_SET    = BASE_ADDR + 0x08
+            val ADDR_STATUS_SET = BASE_ADDR + 0x08
+            val ADDR_ENABLE_SET = BASE_ADDR + 0x10
 
             // Enable IRQ 0
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 1) // Bit 0
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 1) // Bit 0
 
             // Set IRQ 0
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET, 1)
 
             // Expect Group 0 active -> bit 0 of usr_irq_req -> 1
             dut.io.usr_irq_req.peek().litValue should be(1)
@@ -161,15 +161,15 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
 
             dut.io.usr_irq_ack.poke(0.U)
 
-            val BANK1_OFFSET = 0x10
-            val ADDR_ENABLE  = BASE_ADDR + BANK1_OFFSET + 0x04
-            val ADDR_SET     = BASE_ADDR + BANK1_OFFSET + 0x08
+            val BANK1_OFFSET    = 0x18
+            val ADDR_STATUS_SET = BASE_ADDR + BANK1_OFFSET + 0x08
+            val ADDR_ENABLE_SET = BASE_ADDR + BANK1_OFFSET + 0x10
 
             // Enable IRQ 32 (Bit 0 of Bank 1)
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 1)
 
             // Set IRQ 32
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET, 1)
 
             // Expect Group 1 active -> bit 1 of usr_irq_req -> 2
             dut.io.usr_irq_req.peek().litValue should be(2)
@@ -187,15 +187,15 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
 
             dut.io.usr_irq_ack.poke(0.U)
 
-            val BANK2_OFFSET = 0x20
-            val ADDR_ENABLE  = BASE_ADDR + BANK2_OFFSET + 0x04
-            val ADDR_SET     = BASE_ADDR + BANK2_OFFSET + 0x08
+            val BANK2_OFFSET    = 0x30
+            val ADDR_STATUS_SET = BASE_ADDR + BANK2_OFFSET + 0x08
+            val ADDR_ENABLE_SET = BASE_ADDR + BANK2_OFFSET + 0x10
 
             // Enable IRQ 64 (Bit 0 of Bank 2)
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 1)
 
             // Set IRQ 64
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET, 1)
 
             // Expect Group 2 active -> bit 2 of usr_irq_req -> 4
             dut.io.usr_irq_req.peek().litValue should be(4)
@@ -212,20 +212,20 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
 
             dut.io.usr_irq_ack.poke(0.U)
 
-            val ADDR_ENABLE = BASE_ADDR + 0x04
-            val ADDR_SET    = BASE_ADDR + 0x08
+            val ADDR_ENABLE_SET = BASE_ADDR + 0x10
+            val ADDR_STATUS_SET = BASE_ADDR + 0x08
 
             // Ensure Enable is 0 (Write 0)
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 0)
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 0)
 
             // Set IRQ 0
-            tlWrite(dut.io.tl, dut.clock, ADDR_SET, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_STATUS_SET, 1)
 
             // Expect 0
             dut.io.usr_irq_req.peek().litValue should be(0)
 
             // Now Enable
-            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE, 1)
+            tlWrite(dut.io.tl, dut.clock, ADDR_ENABLE_SET, 1)
             dut.io.usr_irq_req.peek().litValue should be(1)
         }
     }

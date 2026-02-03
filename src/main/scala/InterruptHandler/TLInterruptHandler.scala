@@ -21,7 +21,7 @@ class TLInterruptHandler(
     val ctrlRegisterBytes    = 4 // 32-bit register
     val mailboxRegisterBytes = 8 // 64-bit register
     val numRegisters         = (numInterrupts + 31) / 32
-    val ctrlBlockSize        = 4 * ctrlRegisterBytes * numRegisters
+    val ctrlBlockSize        = 6 * ctrlRegisterBytes * numRegisters
     val mailboxBlockSize     = numInterrupts * mailboxRegisterBytes
 
     val MAILBOX_BASE = ctrlBlockSize
@@ -44,12 +44,12 @@ class TLInterruptHandler(
         val mailbox = Reg(Vec(numInterrupts, UInt(64.W)))
 
         val ctrlMapping    = (0 until numRegisters).flatMap { i =>
-            val baseOffset = i * 16
+            val baseOffset = i * ctrlRegisterBytes * 6
             val regStatus  = status(i)
             val regEnable  = enable(i)
             Seq(
               (baseOffset + 0x00) -> Seq(RegField.r(32, regStatus)),
-              (baseOffset + 0x04) -> Seq(RegField(32, regEnable)),
+              (baseOffset + 0x04) -> Seq(RegField.r(32, regEnable)),
               (baseOffset + 0x08) -> Seq(
                 RegField(
                   32,
@@ -73,11 +73,35 @@ class TLInterruptHandler(
                       true.B
                   })
                 )
+              ),
+              (baseOffset + 0x10) -> Seq(
+                RegField(
+                  32,
+                  RegReadFn(regEnable),
+                  RegWriteFn((valid, data) => {
+                      when(valid) {
+                          regEnable := regEnable | data
+                      }
+                      true.B
+                  })
+                )
+              ),
+              (baseOffset + 0x14) -> Seq(
+                RegField(
+                  32,
+                  RegReadFn(regEnable),
+                  RegWriteFn((valid, data) => {
+                      when(valid) {
+                          regEnable := regEnable & ~data
+                      }
+                      true.B
+                  })
+                )
               )
             )
         }
         val mailboxMapping = (0 until numInterrupts).map { i =>
-            val offset = MAILBOX_BASE + i * 8
+            val offset = MAILBOX_BASE + i * mailboxRegisterBytes
             offset -> Seq(RegField(64, mailbox(i)))
         }
         node.regmap((ctrlMapping ++ mailboxMapping): _*)
