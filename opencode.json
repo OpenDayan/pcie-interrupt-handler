@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "PCIe-Interrupt-Handler-metals": {
+      "type": "remote",
+      "url": "http://localhost:36595/mcp",
+      "enabled": true
+    }
+  }
+}
