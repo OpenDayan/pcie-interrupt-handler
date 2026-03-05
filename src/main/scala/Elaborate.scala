@@ -7,11 +7,7 @@ object Elaborate extends App {
     implicit val p: Parameters = Parameters.empty
 
     val interruptModule = LazyModule(
-      new XDMAInterruptModule(
-        base          = 0x1000,
-        numInterrupts = 32,
-        groupSize     = 32
-      )
+      new XDMAInterruptModule()
     )
     val firtoolOptions  = Array(
       "--lowering-options=" + List(

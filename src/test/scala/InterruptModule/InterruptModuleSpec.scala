@@ -87,9 +87,9 @@ trait TLNativeDriverUtils {
 }
 
 class InterruptModuleTestHarness(
-    base:          BigInt = 0x1000,
-    numInterrupts: Int    = 32,
-    groupSize:     Int    = 32
+    base:          BigInt,
+    numInterrupts: Int = 32,
+    groupSize:     Int = 32
   )(
     implicit p:    Parameters)
     extends LazyModule {
@@ -120,13 +120,13 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
     behavior.of("InterruptModule")
     implicit val p: Parameters = new Config(Parameters.empty)
 
-    // Base address defined in default is 0x1000
-    val BASE_ADDR = 0x1000
+    // Base address defined in default is 0x0
+    val BASE_ADDR = 0x0
 
     it should "trigger XDMA interrupt for IRQ 0 (Group 0)" in {
         // Need at least 1 interrupt
         val numIrqs = 32
-        simulate(LazyModule(new InterruptModuleTestHarness(numInterrupts = numIrqs)).module) { dut =>
+        simulate(LazyModule(new InterruptModuleTestHarness(base = BASE_ADDR, numInterrupts = numIrqs)).module) { dut =>
             dut.reset.poke(true.B)
             dut.clock.step(10)
             dut.reset.poke(false.B)
@@ -153,7 +153,7 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
         // Need at least 33 interrupts to have Group 1 (32+1)
         // With groupSize=32, IRQ 32 is in group 1.
         val numIrqs = 65
-        simulate(LazyModule(new InterruptModuleTestHarness(numInterrupts = numIrqs)).module) { dut =>
+        simulate(LazyModule(new InterruptModuleTestHarness(base = BASE_ADDR, numInterrupts = numIrqs)).module) { dut =>
             dut.reset.poke(true.B)
             dut.clock.step(10)
             dut.reset.poke(false.B)
@@ -179,7 +179,7 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
     it should "trigger XDMA interrupt for IRQ 64 (Group 2)" in {
         // Need at least 65 interrupts to have Group 2 (64+1)
         val numIrqs = 96
-        simulate(LazyModule(new InterruptModuleTestHarness(numInterrupts = numIrqs)).module) { dut =>
+        simulate(LazyModule(new InterruptModuleTestHarness(base = BASE_ADDR, numInterrupts = numIrqs)).module) { dut =>
             dut.reset.poke(true.B)
             dut.clock.step(10)
             dut.reset.poke(false.B)
@@ -204,7 +204,7 @@ class InterruptModuleSpec extends AnyFlatSpec with Matchers with TLNativeDriverU
 
     it should "not trigger interrupt if not enabled" in {
         val numIrqs = 32
-        simulate(LazyModule(new InterruptModuleTestHarness(numInterrupts = numIrqs)).module) { dut =>
+        simulate(LazyModule(new InterruptModuleTestHarness(base = BASE_ADDR, numInterrupts = numIrqs)).module) { dut =>
             dut.reset.poke(true.B)
             dut.clock.step(10)
             dut.reset.poke(false.B)
