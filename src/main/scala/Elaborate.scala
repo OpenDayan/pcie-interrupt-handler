@@ -22,5 +22,9 @@ object Elaborate extends App {
       "-disable-all-randomization",
       "-strip-debug-info"
     )
-    circt.stage.ChiselStage.emitSystemVerilogFile(interruptModule.module, args, firtoolOptions)
+    circt.stage.ChiselStage.emitSystemVerilogFile(
+      interruptModule.module,
+      Array("--target-dir", "generated"),
+      firtoolOptions
+    )
 }

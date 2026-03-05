@@ -41,7 +41,7 @@ class TLInterruptHandler(
         val status = RegInit(VecInit(Seq.fill(numRegisters)(0.U(32.W))))
         val enable = RegInit(VecInit(Seq.fill(numRegisters)(0.U(32.W))))
 
-        val mailbox = Reg(Vec(numInterrupts, UInt(64.W)))
+        val mailbox = RegInit(VecInit(Seq.fill(numInterrupts)(1.U(64.W))))
 
         val ctrlMapping    = (0 until numRegisters).flatMap { i =>
             val baseOffset = i * ctrlRegisterBytes * 8
@@ -102,7 +102,24 @@ class TLInterruptHandler(
         }
         val mailboxMapping = (0 until numInterrupts).map { i =>
             val offset = MAILBOX_BASE + i * mailboxRegisterBytes
-            offset -> Seq(RegField(64, mailbox(i)))
+
+            val lo_wen = WireInit(false.B)
+            val lo_dat = WireInit(0.U(32.W))
+            val hi_wen = WireInit(false.B)
+            val hi_dat = WireInit(0.U(32.W))
+
+            when(lo_wen && hi_wen) {
+                mailbox(i) := Cat(hi_dat, lo_dat)
+            }.elsewhen(hi_wen) {
+                mailbox(i) := Cat(hi_dat, mailbox(i)(31, 0))
+            }.elsewhen(lo_wen) {
+                mailbox(i) := Cat(mailbox(i)(63, 32), lo_dat)
+            }
+
+            offset -> Seq(
+              RegField(32, RegReadFn(mailbox(i)(31, 0)), RegWriteFn((v, d) => { lo_wen := v; lo_dat := d; true.B })),
+              RegField(32, RegReadFn(mailbox(i)(63, 32)), RegWriteFn((v, d) => { hi_wen := v; hi_dat := d; true.B }))
+            )
         }
         node.regmap((ctrlMapping ++ mailboxMapping): _*)
 
