@@ -38,15 +38,16 @@ class XDMAInterruptModule(
       )
     )
 
-    require(totalSize > coreModule.handler.MAX_ADDR, "totalSize must be larger than MAX_ADDR")
-    val errorSize      = totalSize - coreModule.handler.MAX_ADDR
-    val errorAddresses = AddressSet.misaligned(base + coreModule.handler.MAX_ADDR, errorSize)
+    require(totalSize > coreModule.handler.claimedSize, "totalSize must be larger than claimedSize")
+    val errorSize      = totalSize - coreModule.handler.claimedSize
+    val errorStart     = base + coreModule.handler.claimedSize
+    val errorAddresses = AddressSet.misaligned(errorStart, errorSize)
     val errorDevice    = LazyModule(
       new TLError(
         DevNullParams(
           address     = errorAddresses,
           maxAtomic   = 8,
-          maxTransfer = 64
+          maxTransfer = 32
         ),
         beatBytes = 8
       )

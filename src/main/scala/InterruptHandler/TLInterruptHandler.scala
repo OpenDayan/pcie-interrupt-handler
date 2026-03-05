@@ -27,8 +27,9 @@ class TLInterruptHandler(
     val MAILBOX_BASE = ctrlBlockSize
     require((MAILBOX_BASE & 7) == 0, "MAILBOX_BASE must be aligned to 8 bytes")
 
-    val MAX_ADDR = MAILBOX_BASE + mailboxBlockSize
-    val mask     = (BigInt(1) << log2Ceil(MAX_ADDR)) - 1
+    val MAX_ADDR    = MAILBOX_BASE + mailboxBlockSize
+    val claimedSize = BigInt(1) << log2Ceil(MAX_ADDR)
+    val mask        = claimedSize - 1
 
     val device = new SimpleDevice("interrupt-handler", Seq("r-project,interrupt-handler0"))
     val node   =
