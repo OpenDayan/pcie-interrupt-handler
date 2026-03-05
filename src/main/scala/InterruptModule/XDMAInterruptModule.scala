@@ -13,9 +13,10 @@ import freechips.rocketchip.devices.tilelink.{DevNullParams, TLError}
 
 // Top Module for Simple XDMA Test, 包含一个 TLXbar 和一个 TLError 以处理未映射的访问
 class XDMAInterruptModule(
-    base:          BigInt = 0x0,
-    numInterrupts: Int    = 32,
-    groupSize:     Int    = 32
+    base:          BigInt,
+    numInterrupts: Int,
+    groupSize:     Int,
+    totalSize:     BigInt
   )(
     implicit p:    Parameters)
     extends LazyModule {
@@ -37,13 +38,13 @@ class XDMAInterruptModule(
       )
     )
 
-    val errorOffset  = BigInt(1) << log2Ceil(coreModule.handler.MAX_ADDR)
-    val errorAddress = base + errorOffset
-    val errorMask    = (BigInt(1) << log2Ceil(errorOffset)) - 1
-    val errorDevice  = LazyModule(
+    require(totalSize > coreModule.handler.MAX_ADDR, "totalSize must be larger than MAX_ADDR")
+    val errorSize      = totalSize - coreModule.handler.MAX_ADDR
+    val errorAddresses = AddressSet.misaligned(base + coreModule.handler.MAX_ADDR, errorSize)
+    val errorDevice    = LazyModule(
       new TLError(
         DevNullParams(
-          address     = Seq(AddressSet(errorAddress, errorMask)),
+          address     = errorAddresses,
           maxAtomic   = 8,
           maxTransfer = 64
         ),

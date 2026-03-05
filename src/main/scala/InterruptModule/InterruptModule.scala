@@ -13,8 +13,8 @@ import freechips.rocketchip.diplomacy.{AddressSet, IdRange}
   */
 class InterruptModule(
     base:          BigInt,
-    numInterrupts: Int = 32,
-    groupSize:     Int = 32
+    numInterrupts: Int,
+    groupSize:     Int
   )(
     implicit p:    Parameters)
     extends LazyModule {

@@ -13,7 +13,7 @@ import freechips.rocketchip.interrupts.IntSourcePortSimple
 
 class TLInterruptHandler(
     base:          BigInt,
-    numInterrupts: Int = 32
+    numInterrupts: Int
   )(
     implicit p:    Parameters)
     extends LazyModule {
