@@ -4,7 +4,6 @@ stages:
 hello:
   stage: test
   tags:
-    - shell
-    - slurm
+    - yjc-vef
   script:
-    - /home/S/yejiacong/ci-for-pcie-interrupt-handler/ci.sh
+    - /home/yejiacong/ci.sh
