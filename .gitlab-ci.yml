@@ -7,6 +7,4 @@ hello:
     - shell
     - slurm
   script:
-    - echo "hello from $(hostname)"
-    - pwd
-    - ls -la
+    - /home/S/yejiacong/ci-for-pcie-interrupt-handler/ci.sh
