@@ -1,0 +1,12 @@
+stages:
+  - test
+
+hello:
+  stage: test
+  tags:
+    - shell
+    - slurm
+  script:
+    - echo "hello from $(hostname)"
+    - pwd
+    - ls -la
