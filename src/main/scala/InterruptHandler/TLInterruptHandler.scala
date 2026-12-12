@@ -48,57 +48,28 @@ class TLInterruptHandler(
             val baseOffset = i * ctrlRegisterBytes * 8
             val regStatus  = status(i)
             val regEnable  = enable(i)
+            val statusSet   = WireInit(0.U(32.W))
+            val statusClear = WireInit(0.U(32.W))
+            val enableSet   = WireInit(0.U(32.W))
+            val enableClear = WireInit(0.U(32.W))
+
+            def writeMask(mask: UInt): RegWriteFn =
+                RegWriteFn((valid, data) => {
+                    when(valid) { mask := data }
+                    true.B
+                })
+
+            // A full-width write can select both fields. Clear wins for bits
+            // selected by both masks.
+            regStatus := (regStatus | statusSet) & ~statusClear
+            regEnable := (regEnable | enableSet) & ~enableClear
             Seq(
               (baseOffset + 0x00) -> Seq(RegField.r(32, regStatus)),
               (baseOffset + 0x04) -> Seq(RegField.r(32, regEnable)),
-              (baseOffset + 0x08) -> Seq(
-                RegField(
-                  32,
-                  RegReadFn(regStatus),
-                  RegWriteFn((valid, data) => {
-                      when(valid) {
-                          regStatus := regStatus | data
-                      }
-                      true.B
-                  })
-                )
-              ),
-              (baseOffset + 0x0c) -> Seq(
-                RegField(
-                  32,
-                  RegReadFn(regStatus),
-                  RegWriteFn((valid, data) => {
-                      when(valid) {
-                          regStatus := regStatus & ~data
-                      }
-                      true.B
-                  })
-                )
-              ),
-              (baseOffset + 0x10) -> Seq(
-                RegField(
-                  32,
-                  RegReadFn(regEnable),
-                  RegWriteFn((valid, data) => {
-                      when(valid) {
-                          regEnable := regEnable | data
-                      }
-                      true.B
-                  })
-                )
-              ),
-              (baseOffset + 0x14) -> Seq(
-                RegField(
-                  32,
-                  RegReadFn(regEnable),
-                  RegWriteFn((valid, data) => {
-                      when(valid) {
-                          regEnable := regEnable & ~data
-                      }
-                      true.B
-                  })
-                )
-              )
+              (baseOffset + 0x08) -> Seq(RegField(32, RegReadFn(regStatus), writeMask(statusSet))),
+              (baseOffset + 0x0c) -> Seq(RegField(32, RegReadFn(regStatus), writeMask(statusClear))),
+              (baseOffset + 0x10) -> Seq(RegField(32, RegReadFn(regEnable), writeMask(enableSet))),
+              (baseOffset + 0x14) -> Seq(RegField(32, RegReadFn(regEnable), writeMask(enableClear)))
             )
         }
         val mailboxMapping = (0 until numInterrupts).map { i =>

@@ -158,6 +158,27 @@ class TLInterruptHandlerSpec extends AnyFlatSpec with Matchers with TLNativeDriv
         }
     }
 
+    it should "apply both masks when a 64-bit write selects Set and Clear" in {
+        val base = 0x1000
+        simulate(LazyModule(new TLInterruptHandlerTestHarness(base, 32)).module) { dut =>
+            dut.reset.poke(true.B)
+            dut.clock.step(10)
+            dut.reset.poke(false.B)
+            dut.clock.step(5)
+
+            for ((setAddr, readAddr) <- Seq((base + 0x08, base), (base + 0x10, base + 0x04))) {
+                tlWrite(dut.io.tl, dut.clock, setAddr, 1, width = 8)
+                tlRead(dut.io.tl, dut.clock, readAddr) should be(1)
+
+                // Set bits 1 and 2, clear bits 0 and 2. Clear wins for bit 2.
+                val data = (BigInt(5) << 32) | 6
+                tlWrite(dut.io.tl, dut.clock, setAddr, data, width = 8)
+                tlRead(dut.io.tl, dut.clock, readAddr) should be(2)
+            }
+            dut.io.irq.peek().litValue should be(2)
+        }
+    }
+
     it should "handle Clear register correctly" in {
         val BASE_ADDR = 0x1000
         val NUM_IRQS  = 32
